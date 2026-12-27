@@ -1,0 +1,19 @@
+# पाणिनिः
+
+A small game for learning Sanskrit through Pāṇini's grammar, with short Marathi and English journeys and reading practice.
+
+**Play: https://kayanivv.github.io/sanskrit-learning/**
+
+- Everything is saved automatically in your own browser, even halfway through a stop. No account, no tracking, no server.
+- To move to another device: More → Progress → Download a backup, then Restore backup there.
+- The 🔊 button uses your browser's voice. In some browsers that is an online service.
+
+This is self-study material written with the help of an LLM. It may contain mistakes: check it with a teacher.
+
+## Run it yourself
+
+Open `index.html` in a browser. There is no build step. Checks: `node test.js`.
+
+## Credits
+
+Sūtra texts, meanings and word forms come from the data of [ashtadhyayi.com](https://ashtadhyayi.com) ([repository](https://github.com/ashtadhyayi-com/data)). Sūtra cards link to [ashtadhyayi.github.io/suutra](https://ashtadhyayi.github.io/suutra). That data belongs to its authors.
