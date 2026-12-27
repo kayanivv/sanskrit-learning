@@ -1,6 +1,6 @@
 # पाणिनिः
 
-A small game for learning Sanskrit through Pāṇini's grammar, with short stories to read.
+A small game for learning Sanskrit through Pāṇini's grammar, with 1,000 words to learn and short stories to read.
 
 **Play: https://kayanivv.github.io/sanskrit-learning/**
 
@@ -16,4 +16,4 @@ Open `index.html` in a browser. There is no build step. After changing a file ru
 
 ## Credits
 
-Sūtra texts, meanings and word forms come from the data of [ashtadhyayi.com](https://ashtadhyayi.com) ([repository](https://github.com/ashtadhyayi-com/data)). Sūtra cards link to [ashtadhyayi.github.io/suutra](https://ashtadhyayi.github.io/suutra). That data belongs to its authors.
+Word genders and forms were checked against that data, and meanings against [Wiktionary](https://en.wiktionary.org) and the [Cologne Monier-Williams dictionary](https://www.sanskrit-lexicon.uni-koeln.de). Sūtra texts, meanings and word forms come from the data of [ashtadhyayi.com](https://ashtadhyayi.com) ([repository](https://github.com/ashtadhyayi-com/data)). Sūtra cards link to [ashtadhyayi.github.io/suutra](https://ashtadhyayi.github.io/suutra). That data belongs to its authors.

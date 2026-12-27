@@ -319,13 +319,15 @@
     else if (page === 'puzzle') QUEST.puzzle(main, arg);
     else if (page === 'saying') QUEST.saying(main, arg);
     else if (page === 'read') READING.read(main, arg);
+    else if (page === 'words') WORDS.page(main, arg);
+    else if (page === 'word') WORDS.round(main, arg);
     else if (page === 'skip') QUEST.skip(main, arg);
     else if (page === 'arcade') QUEST.arcade(main, arg);
     else if (page === 'cards') QUEST.cards(main);
     else if (page === 'more') QUEST.more(main);
     else QUEST.home(main);
     document.body.dataset.page = page || 'home';
-    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + ({ '': '', go: '', refresh: '', puzzle: '', saying: '', skip: '', world: '', step: '', again: '', read: '', arcade: 'arcade', cards: 'cards' }[page || ''] ?? 'more')));
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + ({ '': '', go: '', refresh: '', puzzle: '', saying: '', skip: '', world: '', step: '', again: '', read: '', arcade: 'arcade', cards: 'cards', words: 'words', word: 'words' }[page || ''] ?? 'more')));
     badge();
   }
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });

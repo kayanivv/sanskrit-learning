@@ -97,6 +97,13 @@ assert(window.VERSE.every(w => J.some(c => c.id === w[3])));
     if (a.k === 'build') assert(new Set(a.right).size === a.right.length && a.extra.every(x => !a.right.includes(x)), where + a.right); if (a.k === 'type') assert([].concat(a.a).every(x => /^[\u0900-\u097f ]+$/.test(x)), where); }); n++; };
   READS.forEach(r => { chk(readActs(r), r.id); W.plain(r).forEach(x => assert(!/[{}=]/.test(x), r.id + x)); r.lines.forEach(l => { assert(l[1], r.id); W.plain({ lines: [l] })[0].replace(/[।.?]/g, '').trim().split(/\s+/).forEach(w => assert(l[0].includes('{' + w + '=') , r.id + ' no gloss: ' + w)); }); });
   console.log('reading: ' + READS.length + ' pieces, ' + c + ' activities'); }
+{ require('./js/data-words.js'); global.QUEST = { state: {} }; const W = require('./js/words.js'); let c = 0;
+  assert.strictEqual(W.SETS.length, 50); assert.strictEqual(new Set(W.ALL.map(w => w.w)).size, 1000); assert(W.ALL.every(w => /^[\u0900-\u097f]+$/.test(w.w + w.n) && w.m));
+  W.SETS.forEach(s => { assert(s.w.length === 20 && s.s.length === 2, s.id); [0, 1, 2, 3].forEach(p => { for (let i = 0; i < 8; i++) { const list = W.roundActs(s, p); assert(plain(list) && list.length >= 7 && list[0].ws.length === 5, s.id);
+    list.forEach(a => { c++; assert(ACTS[a.k]); assert(!/undefined/.test(JSON.stringify(a)), s.id); if (a.k === 'pick') assert(a.o.length >= 3 && new Set(a.o).size === a.o.length, s.id + a.q); if (a.k === 'match') { assert.strictEqual(a.pairs.length, 5, s.id); [0, 1].forEach(j => assert.strictEqual(new Set(a.pairs.map(x => x[j])).size, 5)); } }); } n++; }); });
+  W.ALL.forEach(w => { [W.mean(w), W.find(w)].forEach(a => assert(a.o.length === 4 && new Set(a.o).size === 4, w.w)); assert(W.search(w.w)[0] && W.search(w.w).includes(w), w.w); n++; });
+  assert(W.search('elephant')[0].w === 'गज' && W.search('gaja').some(w => w.w === 'गज'));
+  console.log('words: ' + W.ALL.length + ' in ' + W.SETS.length + ' sets, ' + c + ' activities'); }
 Object.entries(ARC.DECKS).forEach(([k, d]) => { for (let i = 0; i < 300; i++) { const x = d.item(); assert(x.t && d.bins[x.b], k); } n++; });
 console.log(`journey: ${J.length} chapters, ${stops} stops, ${actsN / 25 | 0} activities per walk`);
 const ids = new Set();
