@@ -90,14 +90,13 @@ assert(window.VERSE.every(w => J.some(c => c.id === w[3])));
   assert.strictEqual(new Set(SAYINGS.map(s => s.id)).size, SAYINGS.length);
   SAYINGS.forEach(s => { s.q.forEach(q => { assert(new Set(q.o).size === q.o.length); if (q.s) assert(PD.sutras[q.s], s.id + q.s); }); for (let i = 0; i < 20; i++) D.sayActs(s).forEach(a => { assert(ACTS[a.k]); if (a.k === 'build') assert(a.extra.every(x => !a.right.includes(x)) && new Set(a.right).size === a.right.length, s.id); }); n++; });
   console.log('puzzle: ' + D.T.length + ' forms, ' + SAYINGS.length + ' sayings'); }
-{ global.QUEST = {}; const W = require('./js/worlds.js'); let c = 0;
+{ global.QUEST = {}; const W = require('./js/reading.js'); let c = 0;
   const chk = (list, where) => { assert(list.filter(a => a.k !== 'say').length >= 3, where); assert(plain(list), where + ' cannot be saved'); list.forEach(a => { c++; assert(ACTS[a.k], where + a.k); assert(!/undefined/.test(JSON.stringify(a)), where);
     if (a.k === 'pick') assert(a.o.length >= 2 && new Set(a.o).size === a.o.length && a.why, where + a.q); if (a.k === 'match') [0, 1].forEach(i => assert.strictEqual(new Set(a.pairs.map(p => p[i])).size, a.pairs.length, where));
     if (a.k === 'sort') { assert(a.items.every(x => x[0] && a.bins[x[1]]), where); assert.strictEqual(new Set(a.items.map(x => x[0])).size, a.items.length, where); a.bins.forEach((_, i) => assert(a.items.some(x => x[1] === i), where)); }
-    if (a.k === 'build') assert(new Set(a.right).size === a.right.length && a.extra.every(x => !a.right.includes(x)), where + a.right); if (a.k === 'type') assert([].concat(a.a).every(x => a.plain ? /^[a-z ]+$/i.test(x) : /^[\u0900-\u097f ]+$/.test(x)), where); }); n++; };
-  Object.values(WORLDS).forEach(w => w.ch.forEach(ch => ch.stops.forEach(s => chk(s.acts(), s.key))));
-  READS.forEach(r => { chk(readActs(r), r.id); W.plain(r).forEach(x => assert(!/[{}=]/.test(x), r.id + x)); if (r.lang !== 'en') r.lines.forEach(l => { assert(l[1], r.id); W.plain({ lines: [l] })[0].replace(/[।.?]/g, '').trim().split(/\s+/).forEach(w => assert(l[0].includes('{' + w + '=') , r.id + ' no gloss: ' + w)); }); });
-  console.log('worlds: ' + Object.values(WORLDS).map(w => w.en + ' ' + w.ch.flatMap(x => x.stops).length + ' stops').join(', ') + ', ' + READS.length + ' readings, ' + c + ' activities'); }
+    if (a.k === 'build') assert(new Set(a.right).size === a.right.length && a.extra.every(x => !a.right.includes(x)), where + a.right); if (a.k === 'type') assert([].concat(a.a).every(x => /^[\u0900-\u097f ]+$/.test(x)), where); }); n++; };
+  READS.forEach(r => { chk(readActs(r), r.id); W.plain(r).forEach(x => assert(!/[{}=]/.test(x), r.id + x)); r.lines.forEach(l => { assert(l[1], r.id); W.plain({ lines: [l] })[0].replace(/[।.?]/g, '').trim().split(/\s+/).forEach(w => assert(l[0].includes('{' + w + '=') , r.id + ' no gloss: ' + w)); }); });
+  console.log('reading: ' + READS.length + ' pieces, ' + c + ' activities'); }
 Object.entries(ARC.DECKS).forEach(([k, d]) => { for (let i = 0; i < 300; i++) { const x = d.item(); assert(x.t && d.bins[x.b], k); } n++; });
 console.log(`journey: ${J.length} chapters, ${stops} stops, ${actsN / 25 | 0} activities per walk`);
 const ids = new Set();

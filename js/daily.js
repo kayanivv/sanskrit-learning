@@ -99,13 +99,13 @@
 
   /* ---------- voice: the browser's own Hindi voice, only when tapped ---------- */
   const synth = root.speechSynthesis; let voice = null;
-  const find = () => { voice = synth ? synth.getVoices().find(v => /^sa/i.test(v.lang)) || synth.getVoices().find(v => /^hi/i.test(v.lang)) || null : null; if (root.document) { document.body.classList.toggle('has-voice', !!voice); document.body.classList.toggle('has-en', !!synth && synth.getVoices().some(v => /^en/i.test(v.lang))); } };
+  const find = () => { voice = synth ? synth.getVoices().find(v => /^sa/i.test(v.lang)) || synth.getVoices().find(v => /^hi/i.test(v.lang)) || null : null; if (root.document) { document.body.classList.toggle('has-voice', !!voice); } };
   if (synth) { find(); synth.addEventListener && synth.addEventListener('voiceschanged', find); }
   const VOICE = root.VOICE = {
-    btn: (t, l) => `<button class="spk${l === 'en' ? ' en' : ''}" type="button" data-lang="${l || ''}" data-say="${t}" aria-label="hear it">🔊</button>`,
-    say(t, l) { const vs = synth ? synth.getVoices() : [], v = l === 'en' ? vs.find(x => /en-(IN|GB)/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)) : l === 'mr' ? vs.find(x => /^mr/i.test(x.lang)) || voice : voice; if (!v) return false; const u = new SpeechSynthesisUtterance(t.replace(/[।॥…]/g, ' ')); u.voice = v; u.lang = v.lang; u.rate = l === 'en' ? 0.95 : 0.75; synth.cancel(); synth.speak(u); return true; }
+    btn: t => `<button class="spk" type="button" data-say="${t}" aria-label="hear it">🔊</button>`,
+    say(t) { const v = voice; if (!v) return false; const u = new SpeechSynthesisUtterance(t.replace(/[।॥…]/g, ' ')); u.voice = v; u.lang = v.lang; u.rate = 0.75; synth.cancel(); synth.speak(u); return true; }
   };
-  if (root.document) document.addEventListener('click', e => { const b = e.target.closest('.spk'); if (b) { e.preventDefault(); e.stopPropagation(); VOICE.say(b.dataset.say, b.dataset.lang); } }, true);
+  if (root.document) document.addEventListener('click', e => { const b = e.target.closest('.spk'); if (b) { e.preventDefault(); e.stopPropagation(); VOICE.say(b.dataset.say); } }, true);
 
   root.DAILY = { varnas, judge, T, daily, puzzle, sayActs, dayNo, home };
   if (typeof module !== 'undefined') module.exports = root.DAILY;

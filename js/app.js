@@ -318,10 +318,7 @@
     else if (page === 'refresh') QUEST.refresh(main);
     else if (page === 'puzzle') QUEST.puzzle(main, arg);
     else if (page === 'saying') QUEST.saying(main, arg);
-    else if (page === 'world') WORLD.world(main, arg);
-    else if (page === 'step') WORLD.step(main, arg);
-    else if (page === 'again') WORLD.again(main, arg);
-    else if (page === 'read') WORLD.read(main, arg);
+    else if (page === 'read') READING.read(main, arg);
     else if (page === 'skip') QUEST.skip(main, arg);
     else if (page === 'arcade') QUEST.arcade(main, arg);
     else if (page === 'cards') QUEST.cards(main);

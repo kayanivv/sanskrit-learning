@@ -1,6 +1,6 @@
 # पाणिनिः
 
-A small game for learning Sanskrit through Pāṇini's grammar, with short Marathi and English journeys and reading practice.
+A small game for learning Sanskrit through Pāṇini's grammar, with short stories to read.
 
 **Play: https://kayanivv.github.io/sanskrit-learning/**
 

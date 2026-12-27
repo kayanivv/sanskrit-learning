@@ -49,9 +49,9 @@
   /* ---- type ---- */
   A.type = (h, a, fin) => {
     const ans = [].concat(a.a);
-    h.innerHTML = `<div class="ask">${a.q}</div><div class="answer"><input ${a.plain ? 'autocapitalize="off"' : 'data-sa'} autocomplete="off" spellcheck="false" aria-label="your answer" placeholder="${a.ph || 'उत्तरम् …'}"><button class="btn go">Check</button></div>`;
+    h.innerHTML = `<div class="ask">${a.q}</div><div class="answer"><input data-sa autocomplete="off" spellcheck="false" aria-label="your answer" placeholder="उत्तरम् …"><button class="btn go">Check</button></div>`;
     const i = h.querySelector('input'), b = h.querySelector('.go');
-    const check = () => { if (b.disabled || !i.value.trim()) return; b.disabled = i.disabled = true; const nz = a.plain ? s => s.toLowerCase().replace(/[^a-z]/g, '') : norm; fin(ans.some(x => nz(x) === nz(i.value)), { why: a.why, s: a.s, answer: ans[0], at: i }); };
+    const check = () => { if (b.disabled || !i.value.trim()) return; b.disabled = i.disabled = true; fin(ans.some(x => norm(x) === norm(i.value)), { why: a.why, s: a.s, answer: ans[0], at: i }); };
     b.onclick = check; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); check(); } };
     i.focus({ preventScroll: true });
     h.solve = () => { i.value = ans[0]; check(); };
@@ -60,11 +60,11 @@
   /* ---- build a sentence from tiles, any order ---- */
   A.build = (h, a, fin) => {
     const all = shuffle(a.right.concat(a.extra || [])); let got = [];
-    h.innerHTML = `<div class="ask">${a.ask || 'Say it in Sanskrit'}<br><b class="en">${esc(a.en)}</b></div><div class="slot"></div><div class="bank"></div><button class="btn big go">Check</button>`;
+    h.innerHTML = `<div class="ask">Say it in Sanskrit<br><b class="en">${esc(a.en)}</b></div><div class="slot"></div><div class="bank"></div><button class="btn big go">Check</button>`;
     const slot = h.querySelector('.slot'), bank = h.querySelector('.bank'), go = h.querySelector('.go');
-    const draw = () => { slot.innerHTML = got.map(i => `<button class="tile-w in" data-i="${i}">${all[i]}</button>`).join('') || `<span class="note">${a.order ? 'Tap the words in order.' : 'Any order works.'}</span>`; bank.innerHTML = all.map((t, i) => `<button class="tile-w${got.includes(i) ? ' ghosted' : ''}" data-i="${i}">${t}</button>`).join(''); };
+    const draw = () => { slot.innerHTML = got.map(i => `<button class="tile-w in" data-i="${i}">${all[i]}</button>`).join('') || `<span class="note">Any order works.</span>`; bank.innerHTML = all.map((t, i) => `<button class="tile-w${got.includes(i) ? ' ghosted' : ''}" data-i="${i}">${t}</button>`).join(''); };
     h.onclick = e => { const b = e.target.closest('.tile-w'); if (!b || go.disabled) return; const i = +b.dataset.i; got = got.includes(i) ? got.filter(x => x !== i) : got.concat(i); sfx('tap'); draw(); };
-    go.onclick = e => { e.stopPropagation(); if (!got.length || go.disabled) return; go.disabled = true; const said = got.map(i => all[i]), ok = a.order ? said.join('|') === a.right.join('|') : said.sort().join('|') === a.right.slice().sort().join('|'); slot.classList.add(ok ? 'ok' : 'no'); fin(ok, { why: a.why, s: a.s, answer: a.right.join(' '), at: slot }); };
+    go.onclick = e => { e.stopPropagation(); if (!got.length || go.disabled) return; go.disabled = true; const said = got.map(i => all[i]), ok = said.sort().join('|') === a.right.slice().sort().join('|'); slot.classList.add(ok ? 'ok' : 'no'); fin(ok, { why: a.why, s: a.s, answer: a.right.join(' '), at: slot }); };
     draw();
     h.solve = () => { got = a.right.map(r => all.indexOf(r)); go.click(); };
   };
