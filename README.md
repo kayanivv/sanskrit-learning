@@ -12,7 +12,7 @@ This is self-study material written with the help of an LLM. It may contain mist
 
 ## Run it yourself
 
-Open `index.html` in a browser. There is no build step. Checks: `node test.js`.
+Open `index.html` in a browser. There is no build step. After changing a file run `node stamp.js`. Checks: `node test.js`.
 
 ## Credits
 

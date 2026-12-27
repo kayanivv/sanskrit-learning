@@ -110,4 +110,5 @@ for (const [id, q] of all) {
   assert(!/undefined/.test(q.q + q.why), 'undefined in ' + id);
   n++;
 }
+{ const h = require('fs').readFileSync(__dirname + '/index.html', 'utf8'); assert.strictEqual(require('./stamp.js')(h), h, 'index.html has old versions: run node stamp.js'); n++; }
 console.log(`ok: ${n} checks, ${TOPICS.length} topics, ${all.length} questions, ${window.SUTRAS.length} sutras`);
