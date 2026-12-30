@@ -105,6 +105,10 @@ assert(window.VERSE.every(w => J.some(c => c.id === w[3])));
     if (a.k === 'build') assert(new Set(a.right).size === a.right.length && a.extra.every(x => !a.right.includes(x)), where + a.right); if (a.k === 'type') assert([].concat(a.a).every(x => /^[\u0900-\u097f ]+$/.test(x)), where); }); n++; };
   READS.forEach(r => { chk(readActs(r), r.id); W.plain(r).forEach(x => assert(!/[{}=]/.test(x), r.id + x)); r.lines.forEach(l => { assert(l[1], r.id); W.plain({ lines: [l] })[0].replace(/[।.?]/g, '').trim().split(/\s+/).forEach(w => assert(l[0].includes('{' + w + '=') , r.id + ' no gloss: ' + w)); }); });
   console.log('reading: ' + READS.length + ' pieces, ' + c + ' activities'); }
+{ require('./js/ram-data.js'); const L = require('./js/ramlive.js');
+  /* the metre: 8 syllables a quarter, 11 in the last verse; nothing lost when a line is cut into syllables */
+  RAM_TEXT.forEach((v, i) => v.forEach(l => { const a = L.aks(l); assert.strictEqual(a.map(x => x.t).join(''), l, 'syllables ' + (i + 1)); assert.strictEqual(a.length, i === 96 ? 22 : 16, `metre: verse ${i + 1} has ${a.length}: ${l}`); n++; }));
+  assert.strictEqual(L.PLACES.reduce((e, p) => { assert.strictEqual(p[0], e + 1); return p[1]; }, 0), 97); }
 { const R = require('./js/ram-data.js'), M = require('./js/ram.js'); let c = 0;
   assert.strictEqual(Object.keys(R.DATA).length, 97); assert.strictEqual(RAM_TEXT.length, 97); assert.strictEqual(R.SECTIONS.reduce((e, s) => { assert.strictEqual(s[0], e + 1); return s[1]; }, 0), 97);
   const ok = (L, w) => { assert(plain(L), w); L.forEach(a => { c++; assert(ACTS[a.k], w + a.k); assert(!/undefined|null/.test(JSON.stringify(a)), w + JSON.stringify(a)); if (a.k === 'pick') assert(a.o.length >= 3 && new Set(a.o).size === a.o.length && a.why, w + a.q); if (a.k === 'match') [0, 1].forEach(i => assert.strictEqual(new Set(a.pairs.map(p => p[i])).size, a.pairs.length, w)); }); };

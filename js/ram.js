@@ -91,14 +91,16 @@
     main.innerHTML = `<a class="back" href="#/">← home</a><h1>${HEAD}</h1><p>The story of Rāma in ${N} verses, told by Nārada to Vālmīki. Every word is explained. Do one verse a day, or as many as you like.</p>
       <div class="rambar"><i><u style="width:${d / N * 100}%"></u></i><small>${d} of ${N} verses</small></div>
       <p><a class="btn big" href="#/ram/${n || 1}">${n ? (d ? 'Next verse: ' : 'Begin: verse ') + n : 'Read again from verse 1'} ▸</a></p>
-      ${SECTIONS.map(([a, b, t, s], i) => `<section class="ramsec"><h2>${t}</h2><p>${s}</p><div class="vnums">${Array.from({ length: b - a + 1 }, (_, k) => a + k).map(k => `<a href="#/ram/${k}" class="${D[k] ? 'ok' : ''}${k === n ? ' cur' : ''}" title="${E(DATA[k].title)}" aria-label="verse ${k}: ${E(DATA[k].title)}${D[k] ? ', done' : ''}">${k}</a>`).join('')}</div><p class="ramlinks"><a href="#/ram/s${i + 1}">Read this part through</a> · <a href="#/ram/s${i + 1}/play">Test myself on it</a></p></section>`).join('')}`;
+      ${RAMLIVE.map(D, QUEST.state.heart || {})}
+      ${SECTIONS.map(([a, b, t, s], i) => `<section class="ramsec"><h2>${t}</h2><p>${s}</p><div class="vnums">${Array.from({ length: b - a + 1 }, (_, k) => a + k).map(k => `<a href="#/ram/${k}" class="${(QUEST.state.heart || {})[k] ? 'lotus ' : ''}${D[k] ? 'ok' : ''}${k === n ? ' cur' : ''}" title="${E(DATA[k].title)}" aria-label="verse ${k}: ${E(DATA[k].title)}${D[k] ? ', done' : ''}">${k}</a>`).join('')}</div><p class="ramlinks"><a href="#/ram/s${i + 1}">Read this part through</a> · <a href="#/ram/s${i + 1}/play">Test myself on it</a></p></section>`).join('')}`;
+    RAMLIVE.walk(main);
   }
   const words = v => v.lines.map(l => l.map(w => `<div class="vw2"><b>${w.w}</b><span>${w.m}</span><small>${gram(w)}</small>${made(w) ? `<small class="mk">${made(w)}</small>` : ''}</div>`).join('')).join('<hr>');
   function verse(main, n) {
     const v = DATA[n], s = SECTIONS[secOf(n)], nav = `<div class="vnav">${n > 1 ? `<a href="#/ram/${n - 1}">◂ ${n - 1}</a>` : '<span></span>'}<a href="#/ram">all verses</a>${n < N ? `<a href="#/ram/${n + 1}">${n + 1} ▸</a>` : '<span></span>'}</div>`;
     main.innerHTML = `<a class="back" href="#/ram">← ${HEAD}</a><p class="vsec">${s[2]} · verse ${n}${done()[n] ? ' · ✅' : ''}</p><h1>${v.title}</h1>
       <div class="vbig card">${lineHtml(n)}<br>${say(TEXT[n - 1].join(' । '))}</div>
-      <p class="center"><a class="btn big" href="#/ram/${n}/play">Learn this verse ▸</a></p>
+      <p class="center"><a class="btn big" href="#/ram/${n}/play">Learn this verse ▸</a></p><p class="vacts"><a class="btn ghost" href="#/ram/${n}/chant">🎵 Chant it</a><a class="btn ghost" href="#/ram/${n}/heart">🪷 By heart</a></p>
       <details class="vd"><summary>Word by word (पदच्छेदः)</summary><div class="vwords">${words(v)}</div></details>
       <details class="vd"><summary>In plain order (अन्वयः)</summary><p class="vprose">${v.anvaya}</p></details>
       <details class="vd"><summary>Meaning</summary><p>${v.en}</p></details>
@@ -115,6 +117,8 @@
     if (m && SECTIONS[m[1] - 1]) { const i = m[1] - 1; if (sub !== 'play') return part(main, i);
       return QUEST.run(main, { title: SECTIONS[i][2], hue: 28, home: '#/ram', acts: testActs(i), end: () => '', next: () => '<a class="btn big go-next" href="#/ram">The book ▸</a>' }); }
     if (!DATA[n]) return index(main);
+    if (sub === 'chant') return RAMLIVE.chant(main, n);
+    if (sub === 'heart') return RAMLIVE.heart(main, n);
     if (sub !== 'play') return verse(main, n);
     QUEST.run(main, { title: `Verse ${n}: ${DATA[n].title}`, hue: 28, home: '#/ram/' + n, acts: acts(n), end: (acc, st) => { const D = done(); D[n] = Math.max(D[n] || 0, st); QUEST.tick('read'); return `<div class="vbig">${lineHtml(n)}</div><p>${DATA[n].en}</p>`; },
       next: () => n < N ? `<a class="btn big go-next" href="#/ram/${n + 1}">Verse ${n + 1} ▸</a>` : '<a class="btn big go-next" href="#/ram">The whole book is yours ▸</a>' });
