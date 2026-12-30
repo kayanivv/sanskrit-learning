@@ -27,6 +27,20 @@
   const lex = root.QD.lex, masc = Object.keys(lex).filter(k => lex[k].l === 'P');
   const forms = (v, n) => some(masc, n).map(k => lex[k].f[v - 1]);
 
+  const M = root.SAMASA, sam = (n, f) => some(M.SAM.filter(f), n), of = (...k) => x => k.includes(x.k);
+  const weld = (n, f) => sam(n, f).map(x => type(`Make one word: <b>${x.v}</b><br><small>${x.en}</small>`, x.w, `${x.v} → <b>${x.w}</b>.`, x.n));
+  const others = (list, ok, n) => some([...new Set(list)].filter(y => y !== ok), n);
+  /* untie one compound: who leads, which family, which branch */
+  const untie = (n, f) => sam(n, x => f(x) && !['dg', 'ku'].includes(x.k)).map(x => {
+    const sub = Object.keys(M.KIND).filter(k => M.KIND[k][0] === 1 && k !== x.k && (/^t\d/.test(x.k) ? /^t\d/.test(k) : !/^t\d/.test(k))), nm = k => M.KIND[k][1];
+    return { k: 'trail', word: x.w, sub: `${x.v}<br>${x.en}`, s: x.n, why: `<b>${x.w}</b>: ${x.v}. ${x.kind}.`, gates: [
+      { q: 'Whose meaning leads?', o: [M.LEAD[x.fam], ...M.LEAD.filter((_, i) => i !== x.fam)], no: 'Read the meaning again. What is it, in the end?' },
+      { q: 'So which family?', o: [M.FAMILY[x.fam], ...M.FAMILY.filter((_, i) => i !== x.fam)], no: 'First leads: अव्ययीभाव. Last: तत्पुरुष. All: द्वन्द्व. An outsider: बहुव्रीहि.' },
+      ...(x.fam === 1 ? [{ q: /^t\d/.test(x.k) ? 'Which case ending is hiding inside?' : 'Which branch of तत्पुरुष?', o: [nm(x.k), ...some(sub, 2).map(nm)], no: 'Look at the विग्रह.' }] : [])] }; });
+  const cause = (n, o) => some(M.CAUSE.filter(x => !o || x.o === o), n).map(x => ({ k: 'build', en: x.en, right: x.c.split(' '), extra: [x.x], why: `${x.why}. So the old doer takes ${x.o === 2 ? 'द्वितीया' : 'तृतीया'}.`, s: x.o === 2 ? '1.4.52' : '2.3.18' }));
+  const two = n => some(M.TWO, n).map(x => pick(`<b class="big">${x.t}</b><br>${x.en}<br>Which one is the <b>extra</b> कर्म?`, [x.extra, x.main], `You could also have said ${x.other}.`, '1.4.51'));
+  const it = (n, t) => some(M.IT.filter(x => !t || x.t === t), n).map(x => type(`<b>${x.r}</b> + तुम्: “to ${x.en}”`, x.f, `${x.r} is ${M.ITN[x.t]}: ${x.f.join(' or ')}.`, x.t === 'S' ? '7.2.35' : x.t === 'A' ? '7.2.10' : '7.2.44'));
+
   const J = [
   { id: 'stage', name: 'The Theatre', sa: 'रङ्गः', hue: 18, blurb: 'Endings decide who does what.', stops: [
     { id: 'doer', name: 'Who eats whom?', t: 'karaka', acts: () => [
@@ -478,6 +492,150 @@
       ...vjoin(4, v => v.b && !v.o.pron), ...vjoin(1, v => v.o.pron),
       say('Now a real line from the महाभारत: <b>where there is dharma, there is victory</b>. Three words, three different lives.', big('यतस् धर्मस् ततस् जयस्', '→', '?')),
       build('Put the joined words in order', 'यतो धर्मस् ततो जयः', 'यतः धर्मो ततर्', 'यतस् + ध → यतो. धर्मस् + त → धर्मस् stays स्. ततस् + ज → ततो. जयस् at the pause → जयः. Written: यतो धर्मस्ततो जयः.')] }
+  ] },
+
+  { id: 'samasa', name: 'The Word-Welder', sa: 'समासः', hue: 268, blurb: 'Whole phrases, melted into one word.', stops: [
+    { id: 'weld', name: 'Two become one', t: 'samasa', acts: () => [
+      say('Sanskrit loves to weld words together. A <b>समास</b> is several words made into one. The sentence that opens it up again is the <b>विग्रह</b>.', big('दशरथस्य पुत्रः', '→', 'दशरथपुत्रः')),
+      { k: 'tag', q: 'दशरथस्य पुत्रः. Inside a compound the old endings must go. Tap them, then burst them.', parts: [['दशरथ', 0], ['स्य', '2.4.71'], ['पुत्र', 0], ['ः', '2.4.71']], left: 'दशरथपुत्र', note: 'A stem again, so one new ending goes on at the end' },
+      chain('putra', { guide: 1, q: 'Weld <b>दशरथपुत्रः</b>: Daśaratha’s son' }),
+      pick('दशरथपुत्रेण means…', ['by Daśaratha’s son', 'by Daśaratha and his son', 'Daśaratha’s by a son'], 'One word, one ending, at the very end.', '2.4.71'),
+      ...weld(3, x => x.k === 't6'),
+      match('Match the pieces of दशरथपुत्रः', [['दशरथ', 'पूर्वपद'], ['पुत्र', 'उत्तरपद'], ['दशरथस्य पुत्रः', 'विग्रह'], ['दशरथपुत्रः', 'समस्तपद']], 'Four names you will meet all the time.')] },
+    { id: 'belong', name: 'Do they belong?', t: 'samasa', acts: () => [
+      say('Standing side by side is not enough. The meanings must <b>belong together</b>. This is <b>सामर्थ्य</b>.', big('समर्थः', 'पदविधिः')),
+      pick('“See the crown <b>of Daśaratha. The son</b> of Sumantra is coming.”<br><b>… दशरथस्य । पुत्रः …</b><br>Can these two become दशरथपुत्रः?', ['No, they belong to different things', 'Yes, they stand side by side'], 'The crown is Daśaratha’s. The son is Sumantra’s.', '2.1.1'),
+      say('A word that still leans on someone outside cannot be locked in. In <b>शूरस्य दशरथस्य पुत्रः</b> the word शूरस्य (brave) describes Daśaratha.', big('शूरस्य', 'दशरथस्य', 'पुत्रः')),
+      pick('The brave Daśaratha’s son. Which is <b>wrong</b>?', ['शूरस्य दशरथपुत्रः', 'शूरदशरथपुत्रः', 'शूरदशरथस्य पुत्रः'], 'शूरस्य is left outside, looking for a दशरथस्य that is no longer there.', '2.1.1'),
+      sort('One word, or two words?', ['may weld', 'stays apart'], [['देवस्य आलयः (the god’s house)', 0], ['सूर्यस्य उदयः (the sun’s rise)', 0], ['सीतायाः पतिः (Sītā’s husband)', 0], ['रामस्य । पुस्तकम् … (Rāma’s. The book …)', 1], ['अन्नं भुक्तवान् (ate food)', 1], ['… राज्ञः । पुत्रः श्यामस्य (the king’s. Śyāma’s son)', 1]], 'They need meanings that belong together, and a rule that allows it.', 6, '2.1.1'),
+      pick('A compound needs finished words, meanings that belong together, and…', ['a sūtra that allows it', 'the same gender', 'at least one verb'], 'भुक्तवत् is on no list, so अन्नं भुक्तवान् stays two words.')] },
+    { id: 'lead', name: 'Who leads?', t: 'samasa', acts: () => [
+      say('One question sorts almost every compound: <b>whose meaning leads?</b> A king’s son is a <b>son</b>. Rāma-and-Kṛṣṇa are <b>both</b>. Yellow-clothes is… <b>Viṣṇu</b>, who is not even in the word!'),
+      match('Who leads?', [['अव्ययीभाव', 'the first member'], ['तत्पुरुष', 'the last member'], ['द्वन्द्व', 'all of them'], ['बहुव्रीहि', 'someone outside']], 'Four families. That is the whole map.'),
+      ...untie(1, x => x.fam === 3), ...untie(1, of('t6')),
+      sort('Which family?', M.FAMILY, M.SAM.filter(of('av', 't6', 't5', 'dv', 'bv', 'kd')).map(x => [x.v, x.fam]), 'यस्य / येन सः → बहुव्रीहि. च … च → द्वन्द्व.', 9),
+      ...untie(1, x => x.fam === 0), ...untie(1, x => x.fam === 2)] },
+    { id: 'hidden', name: 'The hidden ending', t: 'samasa', acts: () => [
+      say('In a <b>तत्पुरुष</b> the last member leads, and a case ending hides in the first. Your job: find it.', big('ग्रामं गतः', '→', 'ग्रामगतः')),
+      ...untie(2, x => /^t[23457]$/.test(x.k)),
+      sort('Which case is hiding?', ['द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'सप्तमी'], M.SAM.filter(x => /^t[23457]$/.test(x.k)).map(x => [`${x.w}<br><small>${x.en}</small>`, '23457'.indexOf(x.k[1])]), 'From a thief: पञ्चमी. In the sun: सप्तमी. With jaggery: तृतीया.', 9),
+      pick('How do you know which word goes first?', ['The one the sūtra names in प्रथमा', 'The shorter one', 'The one said first in the विग्रह'], 'पञ्चमी भयेन: पञ्चमी is in प्रथमा, so चोर comes before भय.', '1.2.43'),
+      ...weld(3, x => /^t[23457]$/.test(x.k)),
+      match('“For the boy” copies its noun', [['सूपः', 'बालार्थः'], ['यवागूः', 'बालार्था'], ['पयः', 'बालार्थम्']], 'With अर्थ the compound is compulsory, and it takes the gender of what it describes.', '2.1.36')] },
+    { id: 'stopsign', name: 'No entry', t: 'samasa', acts: () => [
+      say('<b>षष्ठी</b> (2.2.8) is only one word long, and welds almost anything. So Pāṇini puts up “no entry” signs.', big('छात्राणां पञ्चमः', '→', '✗')),
+      sort('Weld it, or no entry?', ['weld', 'no entry'], [['दशरथस्य पुत्रः', 0], ['देवस्य आलयः', 0], ['सूर्यस्य उदयः', 0], ['देवस्य पूजकः', 0], ['छात्राणां पञ्चमः (the fifth)', 1], ['काकस्य कार्ष्ण्यम् (blackness)', 1], ['राज्ञां पूजितः (honoured by)', 1], ['वज्रस्य भर्ता (bearer)', 1], ['मनुष्याणां क्षत्रियः शूरतमः (best among)', 1]], 'पूजक is on the याजक list, so it is let in again.', 9, '2.2.11'),
+      match('Read the sign', [['न निर्धारणे', 'picking one from a group'], ['क्तेन च पूजायाम्', 'honoured by someone'], ['याजकादिभिश्च', 'allowed again'], ['नित्यं क्रीडाजीविकयोः', 'games and jobs: a must']], 'Rule, exception, exception to the exception.'),
+      pick('छात्राणां पञ्चमः stays apart because पञ्चम is…', ['an ordinal', 'a कृत् word', 'plural'], 'पूरण = ordinal: “the one that completes five”.', '2.2.11'),
+      pick('<b>देवपूजकः</b> is fine, though पूजक ends in अक. Why?', ['याजकादिभिश्च lets it back in', 'देव is short', 'it is a बहुव्रीहि'], 'A प्रतिप्रसव: the rule comes back to life.', '2.2.9'),
+      ...untie(1, of('t6')), ...weld(1, of('t6'))] },
+    { id: 'same', name: 'One thing, two words', t: 'samasa', acts: () => [
+      say('A blue lotus: “blue” and “lotus” are the <b>same thing</b>. This तत्पुरुष is called <b>कर्मधारय</b>.', big('नीलम् उत्पलम्', '→', 'नीलोत्पलम्')),
+      ...weld(2, x => x.k === 'kd' && x.n === '2.1.57'),
+      say('Now pictures. If you <b>say</b> the shared quality, the picture comes first. If you leave it out, the picture comes last.', big('मेघश्यामः', 'पुरुषव्याघ्रः') + '<p>dark as a cloud · a tiger of a man</p>'),
+      sort('Is the shared quality said?', ['said: picture first', 'not said: picture last'], [['मेघश्यामः', 0], ['चन्द्रमनोहरः', 0], ['कुसुमकोमलम्', 0], ['वज्रकठोरम्', 0], ['पुरुषव्याघ्रः', 1], ['मुखकमलम्', 1], ['पुरुषसिंहः', 1], ['करकिसलयम्', 1]], 'श्याम, मनोहर, कोमल, कठोर are the qualities.', 7, '2.1.55'),
+      pick('“<b>शूरः</b> पुरुषः व्याघ्रः इव”. May it still become पुरुषव्याघ्रः?', ['No, the quality शूर is stated', 'Yes, always'], 'सामान्याप्रयोगे: only when the shared quality is not said.', '2.1.56'),
+      say('If the first word is a <b>number</b> and the whole is a group, it is a <b>द्विगु</b>. A group is singular.', big('त्रयाणां लोकानां समाहारः', '→', 'त्रिलोकी')),
+      ...weld(2, of('dg')),
+      pick('पञ्चवटी, but त्रिभुवनम्. Why not त्रिभुवनी?', ['भुवन is on the पात्र list, so no ङीप्', 'त्रि is masculine', 'भुवन ends in म्'], 'पात्र, युग, भुवन and a few more stay neuter.', '2.4.17')] },
+    { id: 'little', name: 'Little words that cling', t: 'samasa', acts: () => [
+      say('“Not” welds too. First <b>न</b> loses its न्. If a vowel follows, a new <b>न्</b> steps in between.', big('न धर्मः', '→', 'अधर्मः') + big('न ईश्वरः', '→', 'अनीश्वरः')),
+      chain('anishvara', { guide: 1, q: 'Build <b>अनीश्वर</b>: not a lord' }),
+      ...weld(3, of('nan')),
+      pick('अनिरीक्षितः = ?', ['न निरीक्षितः', 'न इरीक्षितः', 'अनि + रीक्षितः'], 'Careful: this न् belongs to निर्. The word starts with a consonant, so only अ was added.', '6.3.73'),
+      match('Small word, big change', [['कुपुरुषः', 'a bad man'], ['कदन्नम्', 'bad food'], ['सुजनः', 'a good person'], ['प्राचार्यः', 'the senior teacher']], 'कु turns into कत् before a vowel: कत् + अन्नम् → कदन्नम्.', '2.2.18'),
+      say('One more kind. A <b>कार</b> alone does not exist. The suffix needs a partner, the <b>उपपद</b>, and welds with it at once.', big('कुम्भं करोति इति', '→', 'कुम्भकारः')),
+      ...weld(2, of('up')),
+      match('Who is it?', [['कुम्भकारः', 'potter'], ['निशाकरः', 'the moon'], ['भाष्यकारः', 'commentator'], ['सोमयाजी', 'one who offers soma']], 'Each hides a whole sentence: … इति.', '2.2.19')] },
+    { id: 'outside', name: 'Someone else', t: 'samasa', acts: () => [
+      say('The cleverest one. <b>पीताम्बर</b>, “yellow-clothes”, is not about clothes. It is the one who <b>wears</b> them.', big('पीतम् अम्बरं यस्य सः', '→', 'पीताम्बरः')),
+      match('Who is it?', [['पीताम्बरः', 'Viṣṇu'], ['लम्बोदरः', 'Gaṇeśa'], ['दशाननः', 'Rāvaṇa'], ['चन्द्रमौलिः', 'Śiva']], 'yellow clothes, big belly, ten faces, moon on the crown', '2.2.24'),
+      ...untie(1, of('bv')),
+      match('Which form of “who” fits?', [['तीर्णः अब्धिः ___ सः', 'येन'], ['लम्बम् उदरं ___ सः', 'यस्य'], ['वीराः पुरुषाः ___ सः', 'यस्मिन्'], ['प्राप्तम् उदकं ___ सः', 'यम्']], 'by whom, whose, in which, whom. Any case but प्रथमा.', '2.2.24'),
+      sort('The thing itself, or someone who has it?', ['कर्मधारय: the thing', 'बहुव्रीहि: the owner'], [['नीलम् उत्पलम्', 0], ['पीतम् अम्बरम्', 0], ['कृष्णः सर्पः', 0], ['महान् बाहुः', 0], ['पीतम् अम्बरं यस्य सः', 1], ['महान्तौ बाहू यस्य सः', 1], ['लम्बम् उदरं यस्य सः', 1], ['दश आननानि यस्य सः', 1]], 'The same two words can do either job. The विग्रह decides.', 7),
+      pick('A <b>girl</b> in yellow clothes is…', ['पीताम्बरा', 'पीताम्बरम्', 'पीताम्बरः'], 'अम्बर is neuter, but the compound copies the girl.'),
+      ...weld(2, of('bv'))] },
+    { id: 'and', name: 'And, and', t: 'samasa', acts: () => [
+      say('<b>द्वन्द्व</b>: “and” disappears and everyone leads. Two people → dual. One set → neuter singular.', big('रामः च कृष्णः च', '→', 'रामकृष्णौ') + big('पाणी च पादौ च', '→', 'पाणिपादम्')),
+      sort('Each one counts, or one set?', ['each one', 'one set'], [['रामकृष्णौ', 0], ['इन्द्रवायू', 0], ['श्रद्धामेधे', 0], ['हरिहरौ', 0], ['पाणिपादम्', 1], ['अहिनकुलम्', 1], ['संज्ञापरिभाषम्', 1]], 'Neuter singular = one set.', 6),
+      say('But who stands first? Not the more important one. Look at the <b>shape</b> of the word.', '<p>1. ends in short इ / उ<br>2. starts with a vowel and ends in अ<br>3. has fewer vowels</p>'),
+      ...some([['गुप्त, पटु', 'पटुगुप्तौ', 'गुप्तपटू', 'पटु ends in short उ.', '2.2.32'], ['हर, हरि', 'हरिहरौ', 'हरहरी', 'हरि ends in short इ.', '2.2.32'], ['कृष्ण, ईश', 'ईशकृष्णौ', 'कृष्णेशौ', 'ईश starts with a vowel and ends in अ.', '2.2.33'], ['खर, उष्ट्र', 'उष्ट्रखरौ', 'खरोष्ट्रौ', 'उष्ट्र starts with a vowel and ends in अ.', '2.2.33'], ['केशव, शिव', 'शिवकेशवौ', 'केशवशिवौ', 'शिव has two vowels, केशव three.', '2.2.34'], ['न्यग्रोध, प्लक्ष', 'प्लक्षन्यग्रोधौ', 'न्यग्रोधप्लक्षौ', 'प्लक्ष has two vowels, न्यग्रोध three.', '2.2.34']], 4).map(([q, a, b, w, s]) => pick(`<b>${q}</b>: which is right?`, [a, b], w, s)),
+      pick('Snake and mongoose are born enemies: अहिः च नकुलः च →', ['अहिनकुलम्', 'अहिनकुलौ'], 'Eternal enemies always form one set.', '2.4.9'),
+      ...weld(2, of('dv'))] },
+    { id: 'frozen', name: 'Frozen', t: 'samasa', acts: () => [
+      say('Put a small indeclinable in front, let it lead, and the whole word <b>freezes</b>. It hardly changes any more. This is <b>अव्ययीभाव</b>.', big('कुम्भस्य समीपम्', '→', 'उपकुम्भम्')),
+      match('What does the little word say?', [['उप…', 'near'], ['निर्…', 'free of'], ['अनु…', 'after, or in order'], ['प्रति…', 'each'], ['यथा…', 'not going beyond']], 'उपकुम्भम्, निर्मक्षिकम्, अनुरथम्, प्रत्यर्थम्, यथाशक्ति.', '2.1.6'),
+      ...weld(3, of('av')),
+      pick('यथाशक्ति has no म् at the end, but उपकुम्भम् has. Why?', ['अम् comes only after a stem in अ', 'शक्ति is feminine', 'यथा blocks it'], 'नाव्ययीभावादतोऽम्त्वपञ्चम्याः: अतः, after अ.', '2.4.83'),
+      pick('<b>सतृणम् अत्ति</b>. What does it do?', ['eats everything, even the grass', 'eats with a blade of grass', 'eats near the grass'], 'साकल्य: completely, leaving nothing out.', '2.1.6'),
+      ...untie(1, of('av'))] },
+    { id: 'tail', name: 'A little tail', t: 'samasa', acts: () => [
+      say('Some last members change shape at the end of a compound. A small suffix is added, the <b>समासान्त</b>. The meaning stays the same.', big('परमः राजा', '→', 'परमराजः')),
+      ...some([['कृष्णस्य सखा', 'कृष्णसखः', 'कृष्णसखा', 'सखि + टच् → सख.', '5.4.91'], ['महान् राजा', 'महाराजः', 'महाराजा', 'राजन् + टच् → राज.', '5.4.91'], ['उत्तमम् अहः', 'उत्तमाहः', 'उत्तमाहन्', 'अहन् + टच् → अह.', '5.4.91'], ['जलस्य पन्थाः', 'जलपथः', 'जलपन्थाः', 'पथिन् + अ → पथ.', '5.4.74'], ['विष्णोः पूः', 'विष्णुपुरम्', 'विष्णुपूः', 'पुर् + अ → पुर.', '5.4.74']], 4).map(([q, a, b, w, s]) => pick(`<b>${q}</b> →`, [a, b], w, s)),
+      match('Which tail?', [['राजन्, अहन्, सखि', 'टच्'], ['पथिन्, पुर्, ऋच्', 'अ'], ['उरस् in a बहुव्रीहि', 'कप्']], 'The tag of टच् marks the feminine; what you see is only अ.'),
+      pick('बहवः पुत्राः यस्य सः →', ['बहुपुत्रः or बहुपुत्रकः', 'only बहुपुत्रकः', 'only बहुपुत्रः'], 'शेषाद्विभाषा: by choice.', '5.4.154'),
+      type('परमः राजा →', 'परमराजः', 'It now behaves like राम.', '5.4.91')] },
+    { id: 'forge', name: 'The master welder', boss: 1, t: 'samasa', acts: () => [
+      say('All four families at once. Then a surprise.', '', 'Light the fire'),
+      ...untie(1, x => x.fam === 1), ...untie(1, x => x.fam === 3), ...untie(1, x => x.fam === 0),
+      ...weld(3, () => true),
+      say('Now look again at the first verse of the रामायण. It is full of compounds.', '<div class="verse-big">तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् ।<br>नारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम् ॥</div>'),
+      pick('<b>मुनिपुङ्गवः</b>: a “bull among sages”. The विग्रह is…', ['मुनिः पुङ्गवः इव', 'मुनिः च पुङ्गवः च', 'मुनिः पुङ्गवः यस्य सः'], 'The quality is not said, so the picture (bull) comes last.', '2.1.56'),
+      pick('<b>वाग्विद्</b>, “one who knows speech”: वाचं वेत्ति इति. Which kind?', ['उपपद-तत्पुरुष', 'द्वन्द्व', 'अव्ययीभाव'], 'इति and a verb in the विग्रह: a कृत् word with its partner.', '2.2.19'),
+      pick('<b>तपःस्वाध्याय</b>निरतः: devoted to austerity <b>and</b> study. The first part, तपःस्वाध्याय, is a…', ['द्वन्द्व', 'कर्मधारय', 'बहुव्रीहि'], 'तपः च स्वाध्यायः च. Then the whole joins निरत: a compound inside a compound.', '2.2.29')] }
+  ] },
+
+  { id: 'sanadi', name: 'The Root-Maker', sa: 'णिच् सन् इट्', hue: 200, blurb: 'Make them do it. Want to do it. And a tiny इ.', stops: [
+    { id: 'make', name: 'Make it happen', t: 'sanadi', acts: () => [
+      say('To see. To make someone see: to <b>show</b>. English needs a new verb. Sanskrit adds one suffix: <b>णिच्</b>.', big('पश्यति', '→', 'दर्शयति')),
+      match('Who makes whom do it?', some(M.NIC, 5).map(x => [x.c, x.cen]), 'णिच्: the push behind the action.', '3.1.26'),
+      ...some(M.NIC, 2).map(x => pick(`<b>${x.a}</b> = ${x.en}. Then <b>${x.c}</b> =`, [x.cen, ...others(M.NIC.map(y => y.cen), x.cen, 2)], `${x.r} + णिच्.`, '3.1.26')),
+      say('The new thing, दर्शि, is a <b>root</b> again. So it can do all that a root can do.', big('दर्शि', '→', 'दर्शयति', 'दर्शयितुम्')),
+      chain('darshayati', { guide: 1, q: 'Build <b>दर्शयति</b>: shows' }),
+      pick('चोरयति has णिच् too. It means…', ['steals', 'makes someone steal'], 'The चुरादि roots take णिच् with no change of meaning: स्वार्थे णिच्.'),
+      pick('Which endings can a णिजन्त root take?', ['both परस्मैपद and आत्मनेपद', 'only परस्मैपद', 'only आत्मनेपद'], 'दर्शयति and दर्शयते.', '1.3.74')] },
+    { id: 'grow', name: 'Roots that grow', t: 'sanadi', acts: () => [
+      say('णिच् carries the tag <b>ण्</b>, and that makes the root grow. How? Look at its vowel.', '<p>पठ् → पा<b>ठ</b>यति · कृ → <b>का</b>रयति · दृश् → <b>द</b>र्शयति · स्था → स्था<b>प</b>यति</p>'),
+      sort('What happened to the root?', ['अ → आ', 'end vowel → वृद्धि', 'गुण', 'a प् steps in'], M.NIC.filter(x => ['up', 'end', 'gun'].includes(x.how) || x.n === '7.3.36').map(x => [`${x.r} → ${x.c}`, ['up', 'end', 'gun', 'pu'].indexOf(x.how)]), 'अ in the middle, a vowel at the end, a light इ उ ऋ, or a final आ.', 8),
+      ...some(M.NIC.filter(x => x.how !== 'mit'), 4).map(x => type(`<b>${x.a}</b> (${x.en}) → “${x.cen}”`, x.c, `${M.HOW[x.how][0]}.`, x.n)),
+      pick('गम् → गमयति, not गामयति. Why?', ['गम् is on the मित् list, so its vowel stays short', 'गम् ends in म्', 'it is a चुरादि root'], 'मितां ह्रस्वः.', '6.4.92')] },
+    { id: 'pushed', name: 'Who does it now?', t: 'sanadi', acts: () => [
+      say('Now there are two people. The one who <b>pushes</b> takes प्रथमा. What about the one who really does it?', big('बालः हसति', '→', 'जनकः बालं हासयति')),
+      say('If the action is <b>going, knowing, eating, reciting</b>, or has <b>no object</b>, the old doer becomes the कर्म.'),
+      ...cause(2, 2),
+      say('For every other action he keeps his role as doer, but the verb no longer speaks for him. So: <b>तृतीया</b>.', big('पाचकः पचति', '→', 'नृपः पाचकेन पाचयति')),
+      ...cause(1, 3),
+      sort('The old doer: द्वितीया or तृतीया?', ['द्वितीया', 'तृतीया'], [['गमयति (sends)', 0], ['बोधयति (explains)', 0], ['भोजयति (feeds)', 0], ['हासयति (makes laugh)', 0], ['शाययति (puts to bed)', 0], ['पाचयति (has cooked)', 1], ['छेदयति (has cut)', 1], ['त्याजयति (makes give up)', 1]], 'Going, knowing, eating, sound, no object → द्वितीया.', 7, '1.4.52'),
+      pick('Rāma makes Śyāma cook. Rāma, the one behind it, is called…', ['हेतु, and also कर्तृ', 'करण', 'सम्प्रदान'], 'तत्प्रयोजको हेतुश्च.', '1.4.55')] },
+    { id: 'want', name: 'Want to', t: 'sanadi', acts: () => [
+      say('You already know this one from Hindi: <b>जिज्ञासा</b>, <b>पिपासा</b>. They come from <b>सन्</b>: wanting to do something yourself.', big('पा', '+', 'सन्', '→', 'पिपास')),
+      match('Which wish?', some(M.SAN, 5).map(x => [x.nn, x.nen]), 'पा, ज्ञा, भुज्, कृ, दृश्… each with सन्.', '3.1.7'),
+      chain('pipasa', { guide: 1, q: 'Build <b>पिपास</b>: want to drink' }),
+      ...some(M.SAN, 3).map(x => pick(`<b class="big">${x.f}</b>`, [`wants ${x.en}`, ...others(M.SAN.map(y => `wants ${y.en}`), `wants ${x.en}`, 2)], `${x.r}, doubled, + सन्.`, '6.1.9')),
+      match('The wish and the wisher', [['जिज्ञासा', 'wish to know'], ['जिज्ञासुः', 'one who wishes to know'], ['मुमुक्षा', 'longing for freedom'], ['मुमुक्षुः', 'one who longs for freedom']], 'आ: the wish. उ: the person.', '3.2.168'),
+      pick('“I want <b>him</b> to read.” Can सन् say it?', ['No: the wisher and the reader must be the same', 'Yes: पिपठिषामि'], 'समानकर्तृकात्: both actions have one doer.', '3.1.7'),
+      type('“wants to drink” (पिपास + ति)', 'पिपासति', 'पिपास is a root, so it takes लट् like any other.', '3.1.32')] },
+    { id: 'two', name: 'Two targets', t: 'sanadi', acts: () => [
+      say('The cowherd milks milk <b>from the cow</b>. You could say गोः. But you may also leave the “from” unsaid. Then the cow becomes a कर्म too.', big('गां', 'पयः', 'दोग्धि')),
+      ...two(3),
+      say('This works only with some roots: milking, asking, begging, gathering, churning, telling, leading and a few more.'),
+      sort('Can this action have two targets?', ['two targets', 'one at most'], [['दुह् (milk)', 0], ['प्रच्छ् (ask)', 0], ['याच् (beg)', 0], ['नी (lead)', 0], ['ब्रू (tell)', 0], ['खाद् (eat)', 1], ['दृश् (see)', 1], ['हस् (laugh)', 1], ['लिख् (write)', 1]], 'अकथितं च covers a fixed list.', 8, '1.4.51'),
+      ...some(M.TWO, 2).map(x => { const w = x.t.split(' '); return { k: 'build', en: x.en, right: w, extra: [x.other], why: `Both ${x.main} and ${x.extra} are कर्म here. With the “from”, “to” or “in” spoken, it would be ${x.other}.`, s: '1.4.51' }; }),
+      pick('गोः पयः दोग्धि and गां पयः दोग्धि. Which is right?', ['both', 'only गोः', 'only गाम्'], 'It depends on what the speaker chooses to say.', '1.4.51')] },
+    { id: 'tiny', name: 'The tiny इ', t: 'sanadi', acts: () => [
+      say('Why पठ<b>ि</b>तुम् but गन्तुम्? A little <b>इ</b>, called <b>इट्</b>, slips in before some suffixes. It means nothing. It only helps.', big('भू', '+', 'तुम्', '→', 'भवितुम्')),
+      chain('bhavitum', { guide: 1, q: 'Build <b>भवितुम्</b>: to be' }),
+      ...it(2, 'S'), ...it(2, 'A'),
+      sort('Takes इ, or refuses?', ['सेट्: takes it', 'अनिट्: refuses'], M.IT.filter(x => x.t !== 'V').map(x => [x.f[0], x.t === 'S' ? 0 : 1]), 'सेट् = स + इट्, with इ. अनिट् = without.', 9),
+      sort('Can this suffix get an इ?', ['yes', 'never'], [['तुमुन् (तुम्)', 0], ['तव्य', 0], ['तृच् (तृ)', 0], ['स्य (लृट्)', 0], ['ल्युट् (अन)', 1], ['ण्वुल् (अक)', 1], ['अनीयर् (अनीय)', 1], ['ल्यप् (य)', 1], ['शप् (अ)', 1]], 'It must start with a consonant other than य्, and be आर्धधातुक.', 8, '7.2.35'),
+      ...it(1, 'V')] },
+    { id: 'maker', name: 'Root-maker', boss: 1, t: 'sanadi', acts: () => [
+      say('Push, wish, two targets, tiny इ. All of it.', '', 'Go'),
+      sort('What does the suffix say?', ['makes someone do it', 'wants to do it', 'just does it'], [...some(M.NIC, 4).map(x => [x.c, 0]), ...some(M.SAN, 4).map(x => [x.f, 1]), ...some(M.NIC, 3).map(x => [x.a, 2])], '…अयति with a grown vowel: a push. A doubled start and स / ष: a wish.', 9),
+      ...some(M.NIC, 2).map(x => type(`“${x.cen}” (${x.r})`, x.c, `${M.HOW[x.how][0]}.`, x.n)),
+      ...cause(2), ...two(1), ...it(3),
+      pick('From the गीता: Kṛṣṇa spoke after placing the chariot between the armies, रथोत्तमं <b>स्थापयित्वा</b>. That is स्था + …', ['णिच् + क्त्वा', 'सन् + क्त्वा', 'only क्त्वा'], 'स्था stand → स्थापि make stand → स्थापयित्वा having placed.', '7.3.36'),
+      say('You can now make new roots out of old ones. Pāṇini would call that thrifty.', '', 'Take a bow')] }
   ] },
 
   { id: 'verse', name: 'The Verse', sa: 'श्लोकः', hue: 45, blurb: 'Read the opening of the रामायण yourself.', stops: [

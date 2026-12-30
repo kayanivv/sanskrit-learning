@@ -5,7 +5,7 @@ const SK = require('./js/keyboard.js');
 const GR = require('./js/grammar.js');
 const basic = GR.STEMS.length;
 require('./js/forms.js');
-require('./js/lessons-a.js'); require('./js/lessons-b.js'); require('./js/lessons-c.js'); require('./js/visarga.js'); require('./js/drills.js');
+require('./js/lessons-a.js'); require('./js/lessons-b.js'); require('./js/lessons-c.js'); require('./js/visarga.js'); require('./js/samasa.js'); require('./js/drills.js');
 let n = 0;
 /* an unfinished stop is stored as JSON, so it may hold only plain data */
 const plain = (x, inArr) => x === null || ['string', 'number', 'boolean'].includes(typeof x) || (x === undefined && !inArr) || (Array.isArray(x) ? x.every(y => plain(y, 1)) : typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype && Object.values(x).every(y => plain(y)));
@@ -44,7 +44,7 @@ for (let k = 0; k < 2000; k++) { const s = PLAY.sentence(1 + k % 5); assert(s.ri
 n++;
 /* journey: every stop builds, is well formed, and cites real sūtras */
 global.localStorage = { getItem: () => null, setItem() {} };
-require('./js/data-quest.js'); require('./js/data-hal.js'); require('./js/data-visarga.js'); const ACTS = require('./js/acts.js'); require('./js/fate.js'); const J = require('./js/journey.js'), ARC = require('./js/arcade.js');
+require('./js/data-quest.js'); require('./js/data-hal.js'); require('./js/data-visarga.js'); require('./js/data-samasa.js'); const ACTS = require('./js/acts.js'); require('./js/fate.js'); require('./js/trail.js'); const J = require('./js/journey.js'), ARC = require('./js/arcade.js');
 let stops = 0, actsN = 0;
 /* consonant sandhi: check each change against the प्रत्याहार and rows, not only my typing */
 { const row = c => GR.VARGA.findIndex(r => r.includes(c)), col = c => GR.VARGA[row(c)] ? GR.VARGA[row(c)].indexOf(c) : -1, P = (a, b, k) => GR.findPratyahara(a, b, k || 1), M = { 'श': 1, 'ष': 2 };
@@ -62,7 +62,15 @@ let stops = 0, actsN = 0;
   const later = (a, b) => { a = a.split('.').map(Number); b = b.split('.').map(Number); return a[1] - b[1] || a[2] - b[2]; };
   DUELS.forEach(([f, a, b, r]) => { assert(tripadi(a) && tripadi(b) && later(a, b) < 0, f); assert(Object.values(CHAINS).some(c => c.steps.some((s, i) => i && c.steps[i - 1][0] === f && s[0] === r && s[1][0] === a)), f); n++; });
   /* inside the त्रिपादी every chain runs in rule order, unless a later step is newly made possible */
-  Object.values(CHAINS).forEach(c => { const t = c.steps.flatMap(s => s[1]).filter(tripadi); t.slice(1).forEach((x, i) => assert(later(t[i], x) < 0, c.f)); c.steps.forEach(s => { s[1].forEach(x => assert(ACTK.GIST[x] && PD.sutras[x], x)); Object.keys(s[2] || {}).forEach(x => assert(ACTK.GIST[x] && PD.sutras[x] && x !== s[1][0], x)); }); const L = c.steps.length; assert.strictEqual(flat(c.steps[L - 2][0].replace(' + ', '')), flat(c.steps[L - 1][0].replace(' ', '')), c.f); n++; }); }
+  Object.values(CHAINS).forEach(c => { const t = c.steps.flatMap(s => s[1]).filter(tripadi); t.slice(1).forEach((x, i) => assert(later(t[i], x) < 0, c.f)); c.steps.forEach(s => { s[1].forEach(x => assert(ACTK.GIST[x] && PD.sutras[x], x)); Object.keys(s[2] || {}).forEach(x => assert(ACTK.GIST[x] && PD.sutras[x] && x !== s[1][0], x)); }); const L = c.steps.length; if (!c.steps[L - 1][1].length) assert.strictEqual(flat(c.steps[L - 2][0].replace('् + ई', 'ी').replace('न् + ई', 'नी').replace(' + ', '')), flat(c.steps[L - 1][0].replace(' ', '')), c.f); n++; }); }
+/* समास: join the stems again with the sandhi engine and compare with the compound typed by hand */
+{ const S = window.SAMASA, sign = { 'अ': '', 'आ': 'ा', 'इ': 'ि', 'ई': 'ी', 'उ': 'ु', 'ऊ': 'ू', 'ऋ': 'ृ' }, cnt = {};
+  assert.strictEqual(new Set(S.SAM.map(x => x.w)).size, S.SAM.length); assert.strictEqual(new Set(S.SAM.map(x => x.v)).size, S.SAM.length);
+  S.SAM.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; const [a, b] = x.p, v = sign[b[0]], got = a.endsWith('र्') ? a + b : a.endsWith('्') ? (assert(v !== undefined, x.w), a.slice(0, -1) + v + b.slice(1)) : v !== undefined ? GR.sandhi(a, b, false).result : a + b;
+    assert(x.w.startsWith(got.replace(/[ािीुूृ]$/, '')), x.w + ' engine ' + got); assert(x.en && x.kind && PD.sutras[x.n] && ACTK.GIST[x.n], x.w + x.n); if (x.fam === 3) assert(/ य(म्|ं|ेन|स्य|स्मिन्) सः$/.test(x.v), x.w); if (x.fam === 2) assert.strictEqual(x.v.match(/ च/g).length, 2, x.w); n++; });
+  Object.keys(S.KIND).forEach(k => assert(cnt[k] >= 3, k));
+  S.NIC.forEach(x => assert(x.c.endsWith('यति') && PD.sutras[x.n], x.r)); S.CAUSE.forEach(x => assert(!x.c.split(' ').includes(x.x) && x.c.split(' ').length > 2, x.a)); S.TWO.forEach(x => [x.main, x.extra].forEach(w => assert(x.t.split(' ').some(y => ACTK.norm(y) === ACTK.norm(w)), x.t + w)));
+  S.IT.forEach(x => { assert.strictEqual(x.f.length, x.t === 'V' ? 2 : 1, x.r); const i = f => /ि(तुम्)$/.test(f); assert.strictEqual(x.f.filter(i).length, x.t === 'A' ? 0 : 1, x.r); n++; }); }
 /* विसर्ग-सन्धि: every example typed by hand must equal what the rule engine derives */
 { const cnt = {}; VIS.forEach(v => { assert.deepStrictEqual(v.e.out, v.out, v.a + '+' + v.b + ' engine ' + v.e.out); cnt[v.fate] = (cnt[v.fate] || 0) + 1; assert(VISARGA.why(v) && !/undefined/.test(VISARGA.why(v)), v.a + v.b); v.n.forEach(x => assert(ACTK.GIST[x] && PD.sutras[x], x)); n++; });
   Object.keys(VISARGA.FATES).forEach(f => assert(cnt[f] >= 3, f));

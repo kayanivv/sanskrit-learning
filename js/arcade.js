@@ -14,11 +14,14 @@
   const HB = { '8.4.40': 0, '8.4.41': 1, '8.2.39': 2, '8.4.53': 2, '8.4.55': 3, '8.4.45': 4, '8.4.58': 4 }, HALS = root.HAL.filter(h => HB[h.n] !== undefined);
   const VB = { o: 0, gone: 1, r: 2, sib: 3, stay: 4 }, VISS = root.VIS.filter(v => v.b && VB[v.fate] !== undefined);
   let rule = null, left = 0;
+  const KNOT = root.SAMASA.SAM.filter(x => x.k !== 'dg' && x.v.length < 26), ITS = root.SAMASA.IT.filter(x => x.t !== 'V');
   const DECKS = {
     cases: { name: 'Case Storm', icon: '🌪️', d: 'Which case is it?', bins: ['प्रथमा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी'], item: () => { const v = Math.random() * 7 | 0; return { t: Q.lex[one(masc)].f[v], b: v }; } },
     sandhi: { name: 'Vowel Crash', icon: '💥', d: 'Which rule fires?', bins: ['दीर्घ', 'गुण', 'वृद्धि', 'यण्', 'अय्-अव्'], item: () => { for (;;) { const a = one(VOW), b = one(VOW.slice(0, 11)), r = G.sandhi('क' + MAT[a], b, false); if (r && BIN[r.sutra] !== undefined) return { t: `${a} + ${b}`, b: BIN[r.sutra], w: `→ ${r.sub}` }; } } },
     hal: { name: 'Consonant Clash', icon: '⚡', d: 'What happens where they meet?', bins: ['श्चुत्व → च-row', 'ष्टुत्व → ट-row', 'जश्त्व → soft', 'चर्त्व → hard', 'nasal'], item: () => { const x = one(HALS); return { t: `${x.a} + ${x.b}`, b: HB[x.n], w: '→ ' + x.out }; } },
     vis: { name: 'Follow the स्', icon: '🎭', d: 'What becomes of the final sound?', bins: ['ओ', 'vanishes', 'र्', 'श् ष् स्', 'विसर्गः'], item: () => { const x = one(VISS); return { t: `${x.a} + ${x.b}`, b: VB[x.fate], w: '→ ' + x.out[0] }; } },
+    knot: { name: 'Untie the Knot', icon: '🪢', d: 'Which family of compound?', bins: root.SAMASA.FAMILY, item: () => { const x = one(KNOT); return { t: x.v, b: x.fam, w: '→ ' + x.w }; } },
+    seti: { name: 'The Tiny इ', icon: '🐜', d: 'Does this root take इ before तुम्?', bins: ['सेट् takes it', 'अनिट् refuses'], item: () => { const x = one(ITS); return { t: x.r, b: x.t === 'S' ? 0 : 1, w: '→ ' + x.f[0] }; } },
     time: { name: 'Time Machine', icon: '⏳', d: 'Past, present, future, order or advice?', bins: ['लट् now', 'लङ् past', 'लृट् future', 'लोट् order', 'विधिलिङ् should'], item: () => { const x = one(verbs()); return { t: x[0], b: x[1] }; } },
     who: { name: 'Who Said That?', icon: '🗣️', d: 'I, you, or they?', bins: ['I / we', 'you', 'he / they'], item: () => { const x = one(verbs()); return { t: x[0], b: 2 - x[2] }; } },
     place: { name: 'Mouth Map', icon: '👄', d: 'Send each sound home.', bins: ['कण्ठ', 'तालु', 'मूर्धा', 'दन्त', 'ओष्ठ'], item: () => { const b = Math.random() * 5 | 0; return { t: one(G.STHANA[b].s.filter(c => c !== 'ः')), b }; } },
