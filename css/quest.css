@@ -146,3 +146,24 @@ body { overflow-x: clip; }
 .wf { width: 100%; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; } .wb { display: block; height: 5px; border-radius: 9px; background: var(--soft); margin-top: 8px; overflow: hidden; } .wb u { display: block; height: 100%; background: var(--gold); }
 @media (max-width: 480px) { body > header { gap: 6px; padding: 8px 10px; flex-wrap: nowrap; } body > header nav { flex-wrap: nowrap; gap: 0; } body > header nav a { padding: 4px 6px; font-size: .86rem; } body > header .brand { font-size: 1.1rem; } }
 @media (max-width: 400px) { body > header { gap: 2px; padding: 8px 6px; } body > header nav a { padding: 4px; font-size: .8rem; } body > header .brand { font-size: 1rem; } body > header #mute { padding: 4px 2px; min-width: 0; width: auto; } }
+
+/* सङ्क्षेप-रामायणम् */
+.vbig { font-size: 1.42rem; line-height: 1.95; text-align: center; color: var(--gold); margin: 14px 0; overflow-wrap: anywhere; }
+.vq { font-size: 1.12rem; line-height: 1.8; color: var(--gold); margin-bottom: 8px; }
+.vprose { font-size: 1.22rem; line-height: 1.95; }
+.vs-out { min-height: 2.4em; text-align: center; font-size: 1.15rem; border-bottom: 2px dashed var(--line); margin: 8px 0 14px; padding-bottom: 6px; } .vs-out span { display: inline-block; margin: 0 5px; }
+.vtiles { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin: 12px 0; } .vtiles.v { display: block; text-align: center; }
+.vtiles button { font: inherit; font-size: 1.12rem; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 8px 13px; margin: 3px 1px; cursor: pointer; box-shadow: 0 3px 0 var(--line); max-width: 100%; overflow-wrap: anywhere; }
+.vtiles button:disabled { opacity: .25; box-shadow: none; } .vtiles button[aria-pressed=true] { border-color: var(--gold); background: var(--soft); }
+.vtiles button.yes { border-color: var(--ok); } .vtiles button.nope { border-color: var(--no); text-decoration: line-through; }
+.vtiles .shake { animation: vshake .3s; } @keyframes vshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.vsec { color: var(--mute); margin: 8px 0 0; } .vd { border-top: 1px solid var(--line); padding: 10px 2px; } .vd summary { cursor: pointer; font-weight: 650; padding: 4px 0; }
+.vwords hr { border: 0; border-top: 1px dashed var(--line); margin: 8px 0; } .vw2 { display: grid; grid-template-columns: minmax(130px, 2fr) 3fr; gap: 0 14px; padding: 7px 0; } .vw2 > * { min-width: 0; overflow-wrap: anywhere; } .vw2 b { font-size: 1.12rem; } .vw2 small { grid-column: 2; color: var(--mute); } .vw2 .mk { color: var(--gold); }
+.vnav { display: flex; justify-content: space-between; margin: 20px 0; }
+.ramsec { border-top: 1px solid var(--line); padding: 8px 0 4px; } .ramsec h2 { margin: 8px 0 2px; } .ramsec p { margin: 2px 0 8px; }
+.vnums { display: flex; flex-wrap: wrap; gap: 7px; } .vnums a { width: 42px; height: 42px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; background: var(--card); } .vnums a.ok { background: var(--gold); border-color: var(--gold); color: #1b0e04; font-weight: 700; } .vnums a.cur { border-color: var(--accent); }
+.rambar i, .ramcard i { display: block; height: 8px; border-radius: 9px; background: var(--soft); overflow: hidden; margin: 5px 0; } .rambar u, .ramcard u { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--accent)); }
+.ramcard { display: flex; gap: 14px; align-items: center; background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 14px 18px; text-decoration: none; color: inherit; } .ramcard > span:first-child { font-size: 1.7rem; } .ramcard > span:nth-child(2) { flex: 1; min-width: 0; } .ramcard b { font-size: 1.15rem; display: block; } .ramcard small, .ramcard em { color: var(--mute); font-style: normal; }
+.rampart article { border-bottom: 1px solid var(--line); padding: 10px 0; } .rampart article p { font-size: 1.05rem; } .rampart i { color: var(--mute); }
+@media (max-width: 560px) { .vbig { font-size: 1.18rem; } .vprose { font-size: 1.1rem; } .vw2 { grid-template-columns: 2fr 3fr; } }
+@media (prefers-reduced-motion: reduce) { .vtiles .shake { animation: none; } }

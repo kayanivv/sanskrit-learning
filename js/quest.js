@@ -53,6 +53,7 @@
         ${lr ? `<p class="carry"><a class="btn big" href="${K.esc(lr[0])}">Carry on: ${K.esc(lr[1].title)} ▸</a> <small>${lr[1].i} of ${lr[1].q.length} done</small></p>` : ''}
         <div class="row">${lr && nx && lr[0] === '#/go/' + nx.key ? '' : nx ? `<a class="btn${lr ? ' ghost' : ''} big" href="#/go/${nx.key}">${n ? 'Continue' : 'Start'} ▸</a>` : '<a class="btn big" href="#/arcade">Arcade ▸</a>'}${n ? `<a class="btn ghost big${f.length ? ' pulse' : ''}" href="#/refresh">Refresh${f.length ? ' ' + f.length : ''}</a>` : ''}</div></div></section>
       ${todayBox(nx)}
+      ${RAMA.card()}
       ${verse()}
       ${J.map((c, ci) => `<section class="chap" style="--h:${c.hue}">${hills(c.hue, ci + 1)}<header><h2>${c.name}</h2><span>${c.sa}</span><p>${c.blurb}</p>${chDone(c.id) ? '' : `<a class="skip" href="#/skip/${c.id}">I know this. Test me and skip ⏭</a>`}</header><ol class="path">${c.stops.map((s, i) => {
         const st = S.stops[s.key], cur = s === nx, x = [0, 34, 48, 34, 0, -34, -48, -34][i % 8];
@@ -63,15 +64,15 @@
 
   /* ---------- unfinished runs: kept after every answer, so closing the tab loses nothing ---------- */
   const RUNS = 'sk.run';
-  const runs = () => { try { const r = JSON.parse(localStorage.getItem(RUNS) || '{}'); return Object.fromEntries(Object.entries(r).filter(([h, x]) => (/^#\/(go|saying|skip|word)\//.test(h) || READS.some(r => h === '#/read/' + r.id)) && x && Array.isArray(x.q) && x.i < x.q.length && Date.now() - x.t < 30 * DAY && x.q.every(a => a && ACTS[a.k]))); } catch (e) { return {}; } };
+  const runs = () => { try { const r = JSON.parse(localStorage.getItem(RUNS) || '{}'); return Object.fromEntries(Object.entries(r).filter(([h, x]) => (/^#\/(go|saying|skip|word|ram)\//.test(h) || READS.some(r => h === '#/read/' + r.id)) && x && Array.isArray(x.q) && x.i < x.q.length && Date.now() - x.t < 30 * DAY && x.q.every(a => a && ACTS[a.k]))); } catch (e) { return {}; } };
   const keep = (id, r) => { const a = runs(); delete a[id]; if (r) a[id] = r; localStorage.setItem(RUNS, JSON.stringify(Object.fromEntries(Object.entries(a).sort((x, y) => y[1].t - x[1].t).slice(0, 5)))); };
   const lastRun = () => Object.entries(runs()).sort((x, y) => y[1].t - x[1].t)[0];
 
   /* ---------- a run ---------- */
   const CHEER = ['साधु!', 'शोभनम्!', 'उत्तमम्!', 'बाढम्!', 'अतिशोभनम्!'];
   function run(main, o) { // o: {title, hue, acts, end(right,total)->html, back}
-    let q = o.acts.slice(), i = 0, combo = 0, bestCombo = 0, right = 0, total = q.filter(a => a.k !== 'say' && a.k !== 'read' && a.k !== 'passage' && a.k !== 'meet').length, pts = 0; const cards = [];
-    const id = /^#\/(go|read|saying|skip|word)\//.test(location.hash) && !/^#\/word\/review/.test(location.hash) ? location.hash : '', old = id && runs()[id]; let resumed = false;
+    let q = o.acts.slice(), i = 0, combo = 0, bestCombo = 0, right = 0, total = q.filter(a => a.k !== 'say' && a.k !== 'read' && a.k !== 'passage' && a.k !== 'meet' && a.k !== 'vread' && a.k !== 'vprose').length, pts = 0; const cards = [];
+    const id = /^#\/(go|read|saying|skip|word|ram)\//.test(location.hash) && !/^#\/word\/review/.test(location.hash) ? location.hash : '', old = id && runs()[id]; let resumed = false;
     if (old) { q = old.q; i = old.i; combo = old.combo; bestCombo = old.best; right = old.right; total = old.total; pts = old.pts; cards.push(...old.cards); resumed = true; }
     const hold = at => { if (id && at > 0) keep(id, at < q.length ? { title: o.title, q, i: at, combo, best: bestCombo, right, total, pts, cards, t: Date.now() } : null); };
     main.innerHTML = `<div class="run" style="--h:${o.hue}"><div class="run-top"><a class="x" href="${o.home || '#/'}" aria-label="leave">✕</a><div class="pbar"><i></i></div><span class="combo"></span></div><div class="act-tag"></div><div class="card act-card"></div><div class="sheet" hidden></div></div>`;
@@ -140,7 +141,7 @@
   }
   const arcade = (main, arg) => ARCADE.open(main, arg, S.best, (id, sc, n) => { const rec = sc > (S.best[id] || 0); if (rec) S.best[id] = sc; S.xp += Math.min(40, n); tick('stop'); save(); return rec; });
   function more(main) {
-    const L = [['words', 'Words', '1,000 words in 50 small sets'], ['read', 'Reading', 'Short Sanskrit stories, a meaning behind every word'], ['saying', 'Sayings', 'Real Sanskrit, one minute each'], ['puzzle', 'Mystery word', 'Guess the form from sound clues'], ['course', 'Lessons', 'Every class topic as short cards'], ['practice', 'Practice', '2,500 questions by topic'], ['play', 'Ladders', 'Step-by-step building, easy to hard'], ['tables', 'Fill a table', 'A whole paradigm from memory'], ['today', 'Drill review', 'Questions due from lessons and practice'], ['sutras', 'सूत्र list', 'Numbers, meanings, links'], ['lab', 'Lab', 'Word lookup, sentence analyser, tools'], ['progress', 'Progress and backup', 'Charts, export, reset']];
+    const L = [['ram', 'सङ्क्षेप-रामायणम्', 'All 97 verses, every word explained'], ['words', 'Words', '1,000 words in 50 small sets'], ['read', 'Reading', 'Short Sanskrit stories, a meaning behind every word'], ['saying', 'Sayings', 'Real Sanskrit, one minute each'], ['puzzle', 'Mystery word', 'Guess the form from sound clues'], ['course', 'Lessons', 'Every class topic as short cards'], ['practice', 'Practice', '2,500 questions by topic'], ['play', 'Ladders', 'Step-by-step building, easy to hard'], ['tables', 'Fill a table', 'A whole paradigm from memory'], ['today', 'Drill review', 'Questions due from lessons and practice'], ['sutras', 'सूत्र list', 'Numbers, meanings, links'], ['lab', 'Lab', 'Word lookup, sentence analyser, tools'], ['progress', 'Progress and backup', 'Charts, export, reset']];
     main.innerHTML = `<h1>More</h1><p>Study tools for when you want to go deeper.</p><div class="grid2">${L.map(([h, a, b]) => `<a class="tile" href="#/${h}"><strong>${a}</strong><small>${b}</small></a>`).join('')}</div><p class="note">🔊 reads Sanskrit with your browser’s Hindi voice, so a final short अ may go unheard. In Chrome the voices are online: tapping 🔊 sends that text to Google to be spoken. Nothing is sent unless you tap.</p>`;
   }
   window.QUEST = { run, tick, save, home, go, puzzle, saying, skip, refresh, cards, arcade, more, FLAT, get state() { return S; }, get runs() { return runs(); }, load, reset() { localStorage.removeItem(KEY); localStorage.removeItem(RUNS); localStorage.removeItem('sk.puzzle'); load(); }, restore(o, r) { localStorage.setItem(KEY, JSON.stringify(o)); localStorage.setItem(RUNS, JSON.stringify(r || {})); load(); } };

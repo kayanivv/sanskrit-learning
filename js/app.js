@@ -319,6 +319,7 @@
     else if (page === 'puzzle') QUEST.puzzle(main, arg);
     else if (page === 'saying') QUEST.saying(main, arg);
     else if (page === 'read') READING.read(main, arg);
+    else if (page === 'ram') RAMA.page(main, arg, location.hash.split('/')[3]);
     else if (page === 'words') WORDS.page(main, arg);
     else if (page === 'word') WORDS.round(main, arg);
     else if (page === 'skip') QUEST.skip(main, arg);
